@@ -9,17 +9,15 @@
 Papers and top solutions add options and evidence. They never pick the direction: every recommendation has to follow from the goals and constraints the user gave.
 
 ```mermaid
-flowchart TD
-  A["1 · Goals and constraints<br>(asked before any search)"] --> B["2 · Quick scan<br>(skipped only for familiar, common cases)"]
-  B --> C["3 · Components<br>derived from required functions"]
-  C --> D["4 · Candidate mechanisms<br>per component"]
-  D --> E["5 · Literature and existing solutions"]
-  E -->|"missed a function"| C
-  E --> F["6 · Method families<br>with evidence labels"]
-  F --> G["7 · Drop options that break a hard constraint"]
-  G --> H["8 · Starter setup and upgrade order"]
-  H --> I["9 · Anchoring check before delivery"]
+flowchart LR
+  A["Goals and<br>constraints"] --> B["Components from<br>required functions"]
+  B --> C["Literature and<br>existing solutions"]
+  C -->|"missed a function"| B
+  C --> D["Method families<br>with evidence labels"]
+  D --> E["Starter setup and<br>upgrade order"]
 ```
+
+The full nine-step workflow, including the quick scan, hard-constraint filtering and the anchoring checklist, is in [`SKILL.md`](SKILL.md).
 
 > [!NOTE]
 > The instructions and the output template are written in Traditional Chinese.
