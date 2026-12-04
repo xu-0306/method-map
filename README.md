@@ -65,6 +65,7 @@ Requirements: an agent that loads `SKILL.md` skills, such as Claude Code. Web se
 - **Evidence labels per claim**: each claim is marked as principle, empirical (with the location of the cited result), convention or speculation. A result counts as empirical only if the agent actually read it.
 - **Search stopping rules**: searching stops when different routes stop adding new mechanisms or trade-offs, or when the user's budget runs out. Unverified claims are listed either way.
 - **Starter setup and upgrade order**: the simplest measurable choice per component, a walk-through along one representative path, then upgrades that each test one hypothesis, with a control, a measurement and a stop condition.
+- **Numbered options**: each decision ends with lettered options (1-A, 1-B, ...) and a recommendation, so a choice takes one reply.
 - **Flip conditions**: every key choice states the condition under which another family should replace it.
 
 ## Limits
