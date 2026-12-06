@@ -1,84 +1,95 @@
 <div align="center">
   <h1>method-map</h1>
-  <p><strong>See every design option, how it works and why it fits your constraints, before you build.</strong></p>
-  <p><a href="#quick-start">Quick start</a> · <a href="SKILL.md">SKILL.md</a> · <a href="references/map-template.md">Output template</a> · <a href="README.zh-TW.md">繁體中文</a></p>
+  <p><strong>See every design option, how it works, when it is guaranteed to fail, and why it fits your constraints — before you build.</strong></p>
+  <p><a href="#quick-start">Quick start</a> · <a href="SKILL.md">SKILL.md</a> · <a href="references/map-template.md">Output template</a> · <a href="references/visual-html-guide.md">Visual &amp; HTML guide</a> · <a href="README.zh-TW.md">繁體中文</a></p>
 </div>
 
-`method-map` is an agent skill for the planning step of a technical project: ML training, an agent or system architecture, a frontend or backend, a competition solution. Before any code is written, the agent breaks the project into design components, lists the methods for each one grouped by the mechanism they use, and states what each method costs and when it fails.
+`method-map` is an agent skill for the planning stage of a technical project: ML training, agent or system architecture, frontend/backend, or competition solutions. Before any code is written, the agent decomposes the project from your constraints, surveys literature and existing solutions, and builds a **visual decision card for every decision** — showing how methods diverge on the same input, what each costs, under what condition each is guaranteed to fail, and how to test whether your current choice has failed.
 
-Papers and top solutions add options and evidence. They never pick the direction: every recommendation has to follow from the goals and constraints the user gave.
+Papers and top solutions add options and evidence. They never pick the direction: every recommendation must follow from the goals and constraints you gave.
 
 ```mermaid
 flowchart LR
   A["Goals and<br>constraints"] --> B["Components from<br>required functions"]
   B --> C["Literature and<br>existing solutions"]
   C -->|"missed a function"| B
-  C --> D["Method families<br>with evidence labels"]
-  D --> E["Starter setup and<br>upgrade order"]
+  C --> D["Visual decision cards<br>+ 3-tier evidence"]
+  D --> E["SSOT starter config<br>+ upgrade order"]
+  D -. "when static MD falls short" .-> F["Interactive / animated<br>single-file HTML"]
 ```
 
-The full nine-step workflow, including the quick scan, hard-constraint filtering and the anchoring checklist, is in [`SKILL.md`](SKILL.md).
+The full nine-step workflow, including the coarse scan, hard-constraint elimination, and the anti-anchoring & visual-clarity gate, is in [`SKILL.md`](SKILL.md).
 
 > [!NOTE]
-> The instructions and the output template are written in Traditional Chinese.
+> The skill instructions and templates are written in English, and the agent automatically replies and generates all maps, diagrams, and HTML views in **the user's own language**.
 
 ## What a method map looks like
 
-One comparison table per component (or per decision inside a component). The excerpt below is the format example shipped in [`references/map-template.md`](references/map-template.md), translated, with 3 of its 8 columns left out. Its sources are marked as unverified because it only demonstrates the format.
+One scannable visual card per decision (inside a single `.md` SSOT file, with detailed citations indexed in an end-of-file appendix). The excerpt below is the format example shipped in [`references/map-template.md`](references/map-template.md). Its sources are marked `[H]` because it only demonstrates the format.
 
-**Component: where the feature extractor of an image classifier comes from**
+**Decision 1 | Where do the feature extractor weights of an image classifier come from?**
 
-| Method family | Mechanism | Cost | When it fails | Evidence (per claim) |
-|---|---|---|---|---|
-| Train a small network from scratch | Weights start random; few parameters | Cannot learn deep features from little data | Underfits on complex images; accuracy plateaus | Mechanism, fast training: principle. Fit conditions, underfitting: speculation |
-| Frozen pretrained backbone, train only the head | Reuse features learned on large data; learn only the final mapping | Features are never adapted to this task | Far from the pretraining domain, the accuracy ceiling is low | Fewest parameters: principle. "Fails far from the domain": speculation |
-| Fine-tune the whole pretrained backbone | Start from pretrained weights and update every layer | Needs a smaller learning rate and more compute than freezing | Too large a learning rate erases the pretrained features | Mechanism, erasure risk: principle. Size of the gain: speculation, testable on one validation set |
+```text
+Input Image ──▶ [Backbone Network]          ──▶ [Classifier Head] ──▶ Prediction
+  1-A Scratch     [ Random init · full update ]   [ full update ]   ← Needs large data for low-level features
+  1-B Frozen      [ Pretrained  · 🔒 frozen   ]   [ full update ]   ← Fewest params; features never adapt
+  1-C Fine-tune   [ Pretrained  · 🔓 small LR ]   [ full update ]   ← Adapts features; high LR destroys them
+```
 
-- The three families are mutually exclusive at one decision: how the backbone weights are obtained and updated. Residual connections belong to a different decision (backbone architecture), so they are not in this table.
-- Choosing full fine-tuning forces the learning rate in the training setup to change too. The upgrade plan treats both changes as one hypothesis.
+| Option | Core Benefit | Guaranteed Failure Condition (Condition -> Problem) | Flip Condition |
+|---|---|---|---|
+| **`1-A` Train small net from scratch** | Free of pretraining bias; fast training `[P]` | **Small dataset + complex textures** -> fails to learn deep features; validation accuracy plateaus early `[H]` | Domain far from natural images and data plentiful -> pick `1-A` |
+| **`1-B` Freeze pretrained backbone** | Fewest trainable params; converges on tiny datasets `[P]` | **Large domain shift from pretraining data** -> frozen features cannot separate classes; accuracy ceiling locked `[H]` | Validation classes remain inseparable -> upgrade to `1-C` |
+| **`1-C` Full fine-tuning** | Combines general features with task adaptation `[P]` | **LR too high or tiny data without regularization** -> wipes pretrained features or severely overfits `[P, H]` | Overfits even at low LR -> fall back to `1-B` |
+| **`1-D` Start `1-B`, upgrade to `1-C` if needed** (Recommended) | Low-cost measurable baseline before paying fine-tuning cost `[P]` | **Target domain known unrelated to pretraining** -> wastes one baseline run `[H]` | — |
+
+- **Eliminated / Coupling**: Choosing `1-C` requires lowering the learning rate in the Training Setup component (bundled as one upgrade hypothesis). Residual connections belong to the Backbone Architecture layer and combine orthogonally.
+- **Failure Test**: `Compare Macro-F1 and train-val gap between 1-B and 1-C on the same validation split`; if `1-B` underfits on both train and val, upgrade to `1-C`.
+
+When static Markdown diagrams cannot clearly show time progression, cross-decision coupling, or threshold sliders, the agent derives a self-contained single-file HTML view one-way from the `.md` SSOT — with visual cards for **all decisions**, optional user-controllable HTML/SVG animations (`Play / Pause / Step / Reset`), and headless widget verification.
 
 ## Quick start
 
-Requirements: an agent that loads `SKILL.md` skills, such as Claude Code. Web search and page fetching let the agent check sources; without them, claims stay labelled as speculation.
+Requirements: an agent that loads `SKILL.md` skills (such as Claude Code or compatible coding agents). Web search and page fetching let the agent verify sources; without them, external claims stay tagged `[H]`.
 
-1. Clone the repository into the skills folder:
+1. Clone the repository into your skills folder:
 
    ```bash
    git clone https://github.com/xu-0306/method-map ~/.claude/skills/method-map
    ```
 
-2. Start a new agent session and describe the project with its goal and constraints, for example:
+2. Start a new agent session and describe the project with its goal and constraints (in any language):
 
    ```text
    Use method-map on the feature extractor of my image classifier.
    Goal: macro-F1 on a held-out set. Constraints: 3,000 labelled images, one 24 GB GPU, two weeks.
    ```
 
-   The skill also triggers on phrases such as "compare approaches", "why this design" or 方法地圖. Type `/method-map` to call it directly.
+   The skill also triggers on phrases such as "compare design options", "trade-offs by component", "why choose this approach", or 方法地圖. Type `/method-map` to call it directly.
 
-3. The agent asks for missing goals first. Small questions are answered in the chat. A whole-system map is written to a file such as `docs/method-map-<topic>.md`, with a summary and the open decisions in the chat.
+3. The agent asks for missing goals first. Small single-component questions are answered directly; larger maps are written to a single `.md` SSOT file (e.g., `docs/method-map-<topic>.md`) with a summary, optional HTML preview, and one-line decision codes in chat.
 
 ## What the skill does
 
-- **Components from constraints**: components come from the functions the system must perform, not from the layout of a paper or framework. A layout identical to one source must be justified or redone.
-- **Families by mechanism**: options are grouped by how they work, with mechanism, benefit, cost, fit conditions, failure mode, evidence and source for each family.
-- **Evidence labels per claim**: each claim is marked as principle, empirical (with the location of the cited result), convention or speculation. A result counts as empirical only if the agent actually read it.
-- **Search stopping rules**: searching stops when different routes stop adding new mechanisms or trade-offs, or when the user's budget runs out. Unverified claims are listed either way.
-- **Starter setup and upgrade order**: the simplest measurable choice per component, a walk-through along one representative path, then upgrades that each test one hypothesis, with a control, a measurement and a stop condition.
-- **Numbered options**: each decision ends with lettered options (1-A, 1-B, ...) and a recommendation, so a choice takes one reply.
-- **Flip conditions**: every key choice states the condition under which another family should replace it.
+- **Components from constraints**: Derived from the functions the system must perform — never copied blindly from one paper or framework.
+- **A visual card for every decision**: Picks the visual primitive that fits each decision shape (Mermaid `<=12` nodes, aligned timeline, 2x2 orthogonal matrix, `<=10`-line side-by-side `diff` pseudocode, layer mask, formula check, or single-query trace).
+- **Locked 3-tier evidence + provenance gate**: Every claim uses `[E]` Empirical (read verbatim with locator), `[P]` Principle (derived from mechanism/rules), or `[H]` Hypothesis (unverified/unmeasured/convention). No source, no chart; missing numbers are marked "Unmeasured" and visually suppressed.
+- **Guaranteed failure conditions + executable failure tests**: Every option shows its failure condition at equal prominence to its benefit, and every card ends with an actionable check proving whether the current choice has failed.
+- **Single-file SSOT + one-way interactive/animated HTML**: Top-of-file status line holds the sole record of current selections; HTML is derived one-way via a declarative `MAP_SPEC` JSON and verified headlessly so widgets and playback controls never break silently.
+- **Starter config, walkthrough, and upgrade order**: Starts minimal, walks one representative path for conflicts, then upgrades one hypothesis at a time with explicit flip and stop conditions.
 
 ## Limits
 
 - Literature search takes time. Give a budget (time or number of sources) for large maps; without one, the agent stops and asks when the search runs long.
-- Not meant for writing a literature review, planning an approach that is already decided, or writing code.
+- Not meant for writing a literature review, planning an approach that is already decided, or implementing production code directly.
 
 <details>
 <summary>Repository layout</summary>
 
 ```text
-SKILL.md                    workflow, rules and anchoring checklist
-references/map-template.md  output format with the example above
+SKILL.md                       workflow, hard rules, language rule, and final gate
+references/map-template.md     single-file Markdown SSOT template and CNN example
+references/visual-html-guide.md visual primitives, 3-tier encoding, controllable HTML animation, and verification gate
 ```
 
 </details>

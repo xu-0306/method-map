@@ -1,119 +1,96 @@
 ---
 name: method-map
-description: Build a method map comparing the design options of a technical project (ML training, agent or system architecture, frontend/backend, competition solution). Derive the design components from the user's own goals and constraints, survey literature and existing solutions, classify each component's methods into families by mechanism, with trade-offs and evidence labels, then propose a minimal configuration and a one-hypothesis-at-a-time upgrade order. Literature serves only as method reference and never sets the direction. Use when the user wants to compare approaches or understand trade-offs before designing, for a whole system or a single component (e.g. which loss function or retrieval method), wants to know why a design choice is made, or how top solutions differ, or says 方法地圖, 每個環節有哪些方法, 方法差異, 為什麼這樣設計, 有哪些做法可以選, 文獻歸類, 組件選項, 不想只照抄文獻. Not for writing a literature-review paper, not for routine implementation planning when the approach is already decided, and not for implementing code directly.
+description: Build a method map comparing the design options of a technical project (ML training, agent or system architecture, frontend/backend, competition solution). Derive design components from the user's own goals and constraints, survey literature and existing solutions, classify each component's methods into families by mechanism with visual decision cards, locked 3-tier evidence labels, guaranteed failure conditions, and executable failure tests, then propose a minimal configuration and a one-hypothesis-at-a-time upgrade order. Escalate to single-file interactive or controllable animated HTML when static Markdown diagrams have limited expressiveness. Literature serves only as method reference and never sets the direction. Use when the user wants to compare approaches or understand trade-offs before designing, for a whole system or a single component (e.g. which loss function or retrieval method), wants to know why a design choice is made, or how top solutions differ, or says method map, compare design options, trade-offs by component, why choose this approach, 方法地圖, 每個環節有哪些方法, 方法差異, 為什麼這樣設計, 有哪些做法可以選, 文獻歸類, 組件選項, 不想只照抄文獻. Not for writing a literature-review paper, not for routine implementation planning when the approach is already decided, and not for implementing code directly.
 ---
 
 # Method Map
 
-目標：讓使用者看懂每個設計環節「有哪些做法、原理差在哪、為什麼選這個」，再做規劃。產出是一張方法地圖，不是替使用者直接做決定，也不是文獻回顧。
+Goal: Let the user understand — in 30 seconds — for every design component: **what method families exist, how their mechanisms differ, under what conditions each is guaranteed to fail, and why a specific choice fits their constraints**. Produce a **scannable, auditable method map** (one Markdown SSOT file, plus a one-way derived interactive/animated HTML layer when static diagrams fall short), never a wall of prose and never a literature review.
 
-## 硬規則：文獻只當方法參考
+## Output Language Rule
 
-- 方向由使用者的目標與限制決定。論文、前幾名方案、常見做法只能增加選項、提供證據，不能當預設，也不能決定環節怎麼拆。
-- 文獻可以早讀，但不能早定。熟悉且限制常見的情況先推導、再查文獻；其他情況先粗掃（步驟 2），但粗掃只用來找出有哪些功能、機制和術語，環節仍由目標與限制推導。
-- agent 自己的訓練知識也是錨定來源。寫成「原理」的主張要說得出機制，說不出就標「推測」。
-- 慣例要先問「它原本解決什麼問題」，在本案條件下那個問題還存在，才算有效依據。
-- 「某篇 SOTA 這樣做」只是證據，不是理由。結論可以和常見做法一樣，但必須由本案的限制推得出來。
+**Always respond and generate all deliverables in the user's language** (matching the language of the user's prompt) — including Markdown headings, explanations, diagram labels, HTML UI text, and chat summaries. Keep decision codes (`1-A`, `1-B`), evidence tier codes (`[E]`, `[P]`, `[H]`), and code/file identifiers consistent across languages.
 
-## 流程
+## Hard Rules
 
-依問題大小調整：只問一個環節時，跳過步驟 3，其餘步驟只對那個環節做；步驟 1 和 9 不可省。大型規劃把完整地圖寫進專案的檔案（例如 `docs/method-map-<主題>.md`），對話裡只放摘要和待決事項。
+1. **Literature is reference only — never direction**: User goals and constraints set the direction. Papers, top competition solutions, and common patterns may add options and supply evidence, but never act as defaults and never dictate how components are decomposed. "SOTA does X" is evidence, not a reason.
+2. **Read early, decide late**: When the domain is familiar and constraints are standard, derive components first and search literature second. Otherwise run a coarse scan (Step 2) strictly to collect functions, mechanisms, and terminology — still derive the component split from goals and constraints.
+3. **Lock evidence to 3 tiers (no 4th tier or "medium confidence")**:
+   - **`Empirical [E]`**: The agent directly read the cited result (partial sections count) and records source, locator (section/table/benchmark version), and reading depth. Prior notes read without re-checking the original are marked `secondary`. When delegated to a subagent, only verbatim-read results count as `[E]`.
+   - **`Principle [P]`**: Directly derived from mechanism, math formula, or hard system/protocol rules. If you cannot state the mechanism, downgrade to `[H]`.
+   - **`Hypothesis [H]`**: Unverified judgment, unmeasured quantity, or industry convention (tag as `[H·convention]` and first verify whether the problem it originally solved still exists under current constraints).
+4. **No source, no chart; no failure condition, no card**:
+   - Every rule threshold or number inside a card, diagram, or interactive/animated HTML must come verbatim from Section A (constraints) or Section E (verified sources) with units and conditions. Missing values must be labeled **Unmeasured** and visually suppressed (dashed/hollow). Never invent fake physics, synthetic numbers, or subjectively normalized radar scores.
+   - Every method family must include at least one concrete **Guaranteed Failure Condition** (`Condition X -> Guaranteed Problem Y`), displayed with the **same visual prominence** as its core benefit (never shrunk or hidden in footnotes).
 
-### 1. 收目標與限制
+## Workflow
 
-在查任何資料之前列出：
+Scale to problem size: for a single component, skip Step 3 and run all other steps on that component; **Steps 1 and 9 are mandatory**. For large maps, write the full SSOT to a project file (e.g., `docs/method-map-<topic>.md`) and keep chat output to a concise summary plus pending decision codes (and render the HTML view directly if supported).
 
-- **目標**：要最佳化的是什麼，用什麼指標評分。
-- **硬限制**：資料量與型態、算力、時間、延遲、部署環境、規則。違反就淘汰。
-- **偏好**：可以取捨的項目。
+### 1. Capture Goals and Constraints
+Before reading any external material, list:
+- **Goal**: What to optimize and which metric scores it.
+- **Hard constraints**: Data size/type, compute, time, latency, deployment environment, rules (violations cause immediate elimination).
+- **Preferences**: Negotiable trade-offs.
 
-目標由使用者給，agent 不代填。資訊不足時，把 agent 推測的目標寫成問題問使用者，不要直接寫進清單。缺最關鍵的一兩項時就先問；其餘標「假設」後繼續。
+The user supplies the goal; never invent it. Ask first if the 1–2 most critical constraints are missing; mark remaining unknowns as `Hypothesis [H]` and pin the **single biggest unknown** (the one that could flip multiple decisions) at the top of the map.
 
-### 2. 粗掃（熟悉且限制常見才跳過）
+### 2. Coarse Scan (skip only if familiar and constraints are standard)
+Whenever constraints are unusual (tiny data, strict latency, special rules), do a fast cross-source scan: surveys, 2–3 competing approaches, and top solution summaries. Record only functions, mechanisms, and key terms — never copy any source's architecture decomposition.
 
-- 目標和限制都屬常見情況，才可以跳過。只要有特殊限制（例如樣本極少、延遲極嚴、規則特殊），就算自認熟悉也要粗掃：自以為熟悉時，最察覺不到漏了哪條路線。
-- 跨來源快速看少量資料：綜述、兩三種不同路線的方案、比賽解法摘要。不要只看同一個子領域。
-- 只記下：這類問題要完成哪些功能、有哪些機制、關鍵術語。不記任何一篇怎麼拆架構。
-- 目的只是補足「不知道要問什麼」，不是開始選方法。
+### 3. Derive Components from Constraints (Functional Decomposition)
+Ask "what functions must the system perform?", not "what layers did Paper X use?". Split into 3–8 components and draw the data flow, branches, and feedback loops using **Mermaid `flowchart LR` (<=12 nodes; switch to D2 above 12 nodes)**. If your split matches one paper or framework verbatim, justify why or re-derive.
 
-### 3. 從限制推導環節（功能分解）
+### 4. Draft Mechanism Candidates First
+Before deep search, state what each component must achieve and list candidate mechanisms. If one component governs multiple independent choices, split it into separate decision cards — one question per card.
 
-- 問「系統必須完成哪些功能」，不要問「某篇論文分哪幾層」。
-- 拆成 3–8 個環節，畫出資料流或關鍵路徑（一張文字圖）。有讀寫分岔、回饋或同步點就照實畫，不要硬拉成一條直線。
-- 每個環節寫一句：它為什麼存在，對應哪個功能或限制。
-- 自我檢查：如果拆法和某一篇文獻、某個框架或粗掃時看到的架構完全一樣，說明理由，或重新推導。
+### 5. Survey Literature and Existing Solutions
+- Search broadly: same-task papers, adjacent fields, top competition solutions, and open-source implementations. Add newly discovered mechanisms to Step 4 and verify whether they hold under current constraints; return to Step 3 if a missing function appears.
+- Record `WHY / HOW / WHAT / Weaknesses / Reading Depth` for every source in the end-of-file Appendix (see [references/map-template.md](references/map-template.md)).
+- **Stop condition**: Stop once competing routes have been compared, pending trade-offs checked, and no new mechanisms emerge — or when the user's search budget (time/sources, not project schedule) runs out. If searching drags on without a budget, pause and ask. Always list **Unverified Items**.
 
-### 4. 每個環節先列候選
+### 6. Classify by Mechanism -> Build a Visual Decision Card for EVERY Decision
+Replace wide prose tables and repeated option lists. **Every decision must get its own visual card** (never visualize Decision 1 and fall back to text walls for Decisions 2–N):
 
-深查資料前，先寫這個環節要達成什麼，以及有哪幾種機制可以達成（例如「控制感受野」可以用加深網路、空洞卷積、注意力）。每個候選寫一句推導理由。
+1. **Same-Input Divergence Visual** (run all candidates on the same concrete input to expose the **first behavioral divergence**):
+   - Pick the visual primitive by decision shape (see [references/visual-html-guide.md](references/visual-html-guide.md)):
+     - Flow / branching / routing -> Mermaid `flowchart` (<=12 nodes)
+     - Timing / waiting / concurrency -> Shared aligned timeline
+     - Two orthogonal dimensions -> **2x2 matrix** (clearer than a flowchart)
+     - Control-flow differences -> **`diff`-style side-by-side micro-pseudocode** (<=10 lines, identical inputs/outputs/error handling, highlighting only diverging lines; never a full copy-paste solution)
+     - Weight updates / network structure -> Layer freeze/update mask; Formulas / losses -> One concrete calculation on the same input; Cache / RAG -> Single-query trace funnel
+2. **Compact Option Cards (Small Multiples)**:
+   - List all valid options before giving a recommendation (anti-anchoring). Mutually exclusive layers take single options; combinable layers present complete combinations as distinct numbered options (`1-A`, `1-B`, unique file-wide).
+   - Each option states only: **Core Benefit**, **Guaranteed Failure Condition** (equal prominence), and inline 3-tier shortcode (`[E1]`, `[P1]`, `[H1]`) pointing to the end-of-file Appendix. Visually suppress `[H]` options relative to `[E]`/`[P]`.
+3. **Recommendation, Flip Conditions, and Executable Failure Test (ADR Check)**:
+   - Tie the recommendation to a specific constraint and state exact flip conditions.
+   - Include one required **`Failure Test`** line: a concrete runnable assertion, log metric, or benchmark check that confirms whether the current choice has failed.
 
-一個環節裡要做幾件不同的事時（例如感知要同時決定「何時叫醒模型」和「點擊座標怎麼算」），拆成幾個決策層級，每個層級各列候選、各給一張比較表。
+### 7. Eliminations and Cross-Component Coupling
+Eliminate any option violating a hard constraint outright (cite the exact `P` constraint; never score-deduct). Document cross-decision coupling (which other choice must change if Decision A changes).
 
-### 5. 查文獻與現有方案，擴充並佐證
+### 8. Single Status Line, Walkthrough, and Upgrade Order
+- **Top-of-file SSOT Status Line**: Pin the current selection (or recommended starter config) and **Biggest Unknown** in one line at the very top. Do not repeat "selected" state across multiple tables; changing a decision edits only this line plus affected walkthrough/upgrade steps.
+- **Starter Config + Walkthrough**: Pick the simplest runnable, measurable combination. Trace one representative path end-to-end (e.g., cold start, steady state, write-then-immediate-read) and list every conflict and mitigation.
+- **Upgrade Order**: Test one hypothesis at a time (bundling coupled edits), specifying control baseline, measurement method, and stop condition. Update status line, walkthrough, and affected cards whenever constraints or measurements change.
 
-- 廣找：同任務的論文、相鄰領域、比賽前幾名的解法、開源實作。
-- 每個來源記錄 WHY／HOW／WHAT、方法弱點、讀取深度，欄位定義見 [references/map-template.md](references/map-template.md) D 節。
-- 文獻提出的新選項補進步驟 4，並問：它的機制是什麼？在本案限制下成立嗎？
-- 深查後發現漏了功能或拆法不對，回到步驟 3 重拆；每個環節仍要對應到本案的功能或限制。
-- **停止搜尋**：
-  - 比較過不同路線、針對還沒定案的取捨補查後，仍沒有新機制或新取捨，就停。
-  - 使用者給了預算就照預算停。預算只算查資料的時間或來源數，不是專案工期。
-  - 沒給預算而搜尋明顯拖長時，先停下，問使用者要不要繼續。
-  - 不論哪種停法，都列出還沒查證的地方。
+### 9. Anti-Anchoring & Visual Clarity Gate (Verify Every Item Before Delivery)
+- [ ] Components and options derive from user goals/constraints, not a copied paper or coarse-scan architecture.
+- [ ] **Every decision** has its own visual card example (not just Decision 1).
+- [ ] Evidence is strictly locked to 3 tiers (`[E]` / `[P]` / `[H]`); all `[E]` results were actually read with locators; abstract-only sources are never primary evidence.
+- [ ] Every number and threshold in cards, diagrams, and HTML traces verbatim to Section A or Section E; missing values say "Unmeasured" and are visually suppressed.
+- [ ] Every option states a concrete Guaranteed Failure Condition (equal visual weight to benefits), and every card has an executable Failure Test.
+- [ ] Top of file has the single SSOT status line and Biggest Unknown; every decision has numbered codes and a one-line code sign-off.
+- [ ] If interactive/animated HTML is produced, it follows the 3-stage pipeline (Intent -> `MAP_SPEC` JSON -> Renderer) and passes headless widget verification (all inputs and playback controls verified with zero JS errors).
 
-### 6. 按機制歸類
+## Delivery & HTML Visual/Animation Escalation
 
-- 每個環節把選項依「用什麼原理」分成方法家族，不要依論文名稱或作者分。
-- 寫明哪些選項在同一個決策層級互斥、哪些可以並用，以及並用的條件（例如程序內快取和共享快取可以分層疊加）。同一張比較表只放同一層級互斥的選項。
-- 每個家族都要寫：原理、好處、代價、適用條件、不適用時會怎樣、依據、來源。
-- 依據逐條標，不是整個家族一個標籤：
-  - **原理**：從機制推得出來。
-  - **實證**：agent 真的讀到所引的那個結果（讀部分章節也可以），並附來源、讀取深度和定位方式（章節、表號、文件小節，或壓測的版本和案例）。沒讀到結果就不能標實證。
-    - 委派代理去讀時，只有代理逐字讀到的部分算讀到；代理轉述的摘要不算。
-    - 結果出自專案自己的舊筆記或之前的對話、這次沒有重讀原文時，標「實證（二手）」並寫出是哪份筆記。關鍵選擇只靠二手證據撐著時，先重讀原文。
-  - **慣例**：很多人這樣做，但沒有看到在本案條件下的證據。
-  - **推測**：agent 的判斷，尚未驗證。
-- 取捨要具體。錯誤寫法：「效果較好但較複雜」。正確寫法：「多 3 層換到更大感受野，但資料只有 2 千張時容易過擬合」。
-- 每張比較表後面列出**編號選項**，讓使用者回覆代號就能選，不必自己從表格組出答案：
-  - 決策從 1 開始依序編號，選項用「決策號-字母」（1-A、1-B……），整份文件不重複。不在比較表裡的決策（例如量測方式、要不要做某件事）接著往下編號。
-  - 每個選項都是這個決策層級的一個完整答案：單一家族、互斥規則允許的組合（例如「事件喚醒＋提前呼叫」），或「先量測再定」。只能選一個的層級，選項之間互斥；像「選單放哪幾種」這種可以多選的層級，選項就寫成不同的組合。
-  - 每個選項一行：選了會得到什麼、代價是什麼。
-  - 標出建議的選項，理由要對應到具體限制，並寫改選其他選項的時機。只能用推測支撐時，建議寫「先量測再定」，或照實標推測。
+1. **Default SSOT (`.md`)**: Start with a one-sentence "constraint flips the choice" concrete example (required for beginners or unknown audience level), the single SSOT status line, Biggest Unknown, overview flowchart, per-decision visual cards, execution checklist, and end-of-file evidence appendix.
+2. **Escalate to Self-Contained Single-File HTML When Static Cards Fall Short**:
+   - Trigger when static Markdown diagrams have limited expressiveness (multi-state evolution over time, cross-decision coupling, parameter sliders crossing flip thresholds, or when the user prefers graphical presentation).
+   - **All decisions must have visual cards**: Show all decision cards visibly by default (provide an "All Cards / Focus Single Card" toggle — never bury Decisions 2–N behind hidden tabs or downgrade them to plain text tables).
+   - **Controllable HTML Animations**: When dynamic transitions (timeline progression, query filtering through a RAG pipeline, cache hits/evictions, gradient/mask updates) make mechanisms clearer, add HTML/SVG animation — strictly with **user controls (`Play / Pause / Step / Reset` + scrubber)**, paired with static Small Multiples, driven purely by deterministic rules/formulas/real traces, and gated by headless functional verification.
+   - **One-way derivation (zero drift)**: `.md` stays the sole SSOT. HTML embeds a declarative `MAP_SPEC` JSON bound verbatim to `.md` and is preview-only. Users commit changes by replying with decision codes (e.g., "switch to 2-C"); update `.md` first, then regenerate HTML.
+3. **Chat Sign-Off**: End with a single line of decision codes in the user's language (e.g., `Recommended: 1-B, 2-B, 3-B, 4-A — reply with codes to change, e.g., "2-C"`).
 
-### 7. 淘汰與相互影響
-
-- 違反硬限制的選項直接淘汰，寫明是哪一條限制，不要用扣分處理。
-- 列出環節之間的牽連，例如：選了 A 環節的某做法，B 環節就必須跟著改。
-
-### 8. 配置與升級順序
-
-- 標出每個環節是必備還是選配。
-- **入門配置**：每個環節選最簡單、能跑通、能量測的做法，寫明理由。
-- **試組**：沿一條代表性路徑把入門配置走一遍，例如一筆輸入從頭走到尾；快取類系統要走「寫入後立刻讀取」。檢查介面、資源和硬限制；有衝突就指出位置和改法。
-- **升級順序**：一次檢驗一個假設。必須連動的項目一起改（例如換骨幹網路連帶調學習率），寫明對照配置，以及這次結果能歸因到哪些改動。每一步都寫：
-  - 預期改善什麼（假設）。
-  - 怎麼量測（對照組、重複次數；ML 可做消融，系統可做壓測看尾端延遲）。
-  - 什麼結果代表不值得繼續。
-- **翻盤條件**：每個關鍵選擇都寫，在什麼條件下應該改選另一個家族。
-- 限制改變或實驗結果和預期相反時，更新受影響的環節、入門配置和翻盤條件，不要只改一處。
-
-### 9. 防錨定檢查（交付前逐項確認）
-
-- [ ] 環節是從目標和限制推出來的，不是照某篇文獻或粗掃時看到的架構。
-- [ ] 每個主張都標了依據；「慣例」和「推測」沒有被寫成結論；實證都讀到了所引結果並附定位方式。
-- [ ] 推薦的做法如果是最常見的，寫出了支持它的限制，以及另一種機制為什麼被排除。
-- [ ] 入門配置的每個選擇都對應得到具體限制，而不是「大家都用」。
-- [ ] 只讀到摘要的來源沒有被當成主要證據。
-- [ ] 同一張比較表只放同一決策層級互斥的選項；可並用的寫了組合條件。
-- [ ] 每個決策都有編號選項並標了建議；入門配置和「需要使用者決定的事項」都用選項代號，後者的每一項都有選項，沒有只寫問題的。
-
-## 交付給使用者
-
-1. 先用白話和一張資料流簡圖講整體：有哪些環節、各自管什麼。
-2. 依使用者程度調整，程度不明時用初學者寫法：
-   - 初學者：先舉一個「限制一改，選擇就跟著變」的具體例子（例如資料從 2 千張變成 20 萬張，選擇怎麼變），再給比較表。術語第一次出現時用一句話解釋。
-   - 熟悉的人：直接給比較表，重點放在假設、失效條件和證據。
-3. 最後給入門配置、升級順序、還沒查證的地方，以及**需要使用者決定的事項**（例如在兩個目標之間怎麼取捨）。
-4. 對話裡用一行選項代號收尾，例如「建議 1-B、2-B、3-A；要改的話回覆代號，例如『2-C』」。使用者改選時，更新入門配置、試組檢查和受影響的升級步驟。
-
-輸出格式見 [references/map-template.md](references/map-template.md)。
+Templates and cross-domain examples: [references/map-template.md](references/map-template.md). Visual primitive selection, controllable animation rules, and verification gate: [references/visual-html-guide.md](references/visual-html-guide.md).

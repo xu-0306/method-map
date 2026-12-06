@@ -1,112 +1,105 @@
-# 方法地圖輸出格式
+# Method Map Output Format (Markdown SSOT Template)
 
-依問題大小取用。只問一個環節時，省略 B，依序給：
+> **Localization note**: Translate all headings, labels, and prose in this template into the **user's language** when generating a map. Keep decision codes (`1-A`, `1-B`), evidence shortcodes (`[E]`, `[P]`, `[H]`), and code identifiers consistent.
 
-1. 決定這個環節的關鍵限制（A 的精簡版）。
-2. C 的比較表，每張表後面接編號選項。環節內部有幾個決策層級，就各給一張表，先用一張小圖說明各層級的關係。
-3. D 的來源和「還沒查證」。
-4. E 的起始選擇，以及下一個要比的對照。
-5. 有待決事項才列 F。
-
-## A. 目標與限制
-
-| 類型 | 內容 | 來源（使用者說的／假設） |
-|---|---|---|
-| 目標與指標 | | |
-| 硬限制 | | |
-| 偏好 | | |
-
-## B. 環節與資料流
-
-```
-輸入 → [環節 1] → [環節 2] → ... → 輸出
-            ↑______ 回饋（若有）______|
-```
-
-有讀寫分岔、回饋或同步點時照實畫，不必是一條直線。
-
-| 環節 | 負責什麼 | 為什麼需要（對應的功能或限制） | 必備／選配 |
-|---|---|---|---|
-
-## C. 每個環節的方法家族
-
-### 環節 N（或決策層級 N）：<名稱>
-
-要達成：<一句話>
-
-| 方法家族 | 原理 | 好處 | 代價 | 適用條件 | 不適用時會怎樣 | 依據（逐條標） | 來源 |
-|---|---|---|---|---|---|---|---|
-
-- 互斥／可並用：<表內選項在哪個決策層級互斥；可並用的組合條件>。
-- 已淘汰：<選項>，違反 <哪一條硬限制>。
-- 與其他環節的牽連：<選這個家族時，哪個環節要跟著改>。
-
-**決策 N：<一句話問題>**（回覆代號即可）
-- **N-A** <選項>：<得到什麼>；<代價>。
-- **N-B** <選項>：……
-- **N-C** <允許的組合，或「先量測再定」>：……
-- 建議：**N-B**，因為 <對應哪條限制>。改選 N-A 的時機：<條件>。
-
-## D. 來源紀錄
-
-| 來源 | WHY | HOW | WHAT | 方法弱點 | 讀取深度 |
-|---|---|---|---|---|---|
-
-欄位定義：
-
-- WHY：它要解決什麼問題。
-- HOW：用什麼機制。
-- WHAT：結果，以及在什麼條件下成立。引用結果時附定位方式。
-- 方法弱點：標「作者自述」或「讀者推論」。
-- 讀取深度：全文／部分章節／只有摘要／二手（<哪份筆記>）。委派代理讀時加註「代理讀取」，只算代理逐字讀到的部分。只讀到摘要時，方法弱點寫「未評估（只有摘要）」，不要推測。
-
-實證的寫法：`實證：<來源>, <定位方式>, <讀取深度>`。定位方式可以是章節、表號、文件小節，或壓測的版本和案例。只有真的讀到該結果，才能標實證。結果出自專案舊筆記、這次沒有重讀原文時，寫 `實證（二手）：<來源>, <定位方式>, 經 <哪份筆記>`。
-
-**搜尋停止**：<比較過不同路線仍無新機制或新取捨／用完查資料預算／拖長時停下問使用者>。
-**還沒查證**：<哪些主張還缺證據>。
-
-## E. 入門配置與升級順序
-
-**入門配置**
-
-| 決策 | 選擇（代號） | 理由（對應哪個限制） |
-|---|---|---|
-
-試組檢查：<沿哪條代表性路徑走查；有衝突時，指出位置和改法>。
-
-**升級順序**
-
-| 步驟 | 檢驗的假設 | 改動項目（含必須連動的） | 對照配置 | 怎麼量測 | 停止條件 |
-|---|---|---|---|---|---|
-
-**翻盤條件**：<選擇> 在 <條件> 下應該改用 <另一個家族>。
-
-## F. 需要使用者決定的事項
-
-每一項都要有編號選項並標建議，不能只寫問題。C 節已列過選項的決策，這裡只寫代號和建議，不要重抄。
-
-- **決策 N：<問題>**（建議 N-A）
-  - **N-A**：換來 <好處>，代價是 <代價>。
-  - **N-B**：……
+One single `.md` SSOT file serves two reading depths: **Top half (30-second comprehension & decision)** = single status line + biggest unknown + overview flowchart + per-decision visual cards; **Bottom half (audit & evolution)** = walkthrough, upgrade order, and indexed evidence appendix. In single-component mode, omit the full-system component table and go straight from Status Line -> Hard Constraints -> Internal Flowchart -> Decision Cards -> Execution Checklist -> Appendix.
 
 ---
 
-## 範例片段（影像分類 CNN 的「特徵抽取器怎麼來」環節）
+## Top: At-a-Glance Overview (Single SSOT Status Line)
 
-這是格式示範，來源沒有實際查證，所以標「未查（範例）」，依據裡也沒有「實證」。實際使用時要換成真實來源。
+- **Current Selection (sole write location)**: **`1-B`** <name> | **`2-B`** <name> | ... *(edit only here when changing decisions, then re-check coupled items; label "Recommended Config" before lock-in)*
+- **Biggest Unknown (top flip trigger)**: `[H1 Unmeasured]` <which single unknown could flip which decisions>
+- **Evidence Tiers (locked to 3, no middle tier)**: `[E]` Empirical (read verbatim) | `[P]` Principle (rule/formula derived) | `[H]` Hypothesis (unverified / unmeasured / convention)
+- **Concrete Example** *(required for beginners or unknown expertise)*: When <key constraint> is X, Option A is simplest; when it becomes Y, A suffers <concrete failure>, so Option B is required.
 
-| 方法家族 | 原理 | 好處 | 代價 | 適用條件 | 不適用時會怎樣 | 依據（逐條標） | 來源 |
-|---|---|---|---|---|---|---|---|
-| 從頭訓練小網路 | 權重從隨機初始化學起，參數少 | 不受預訓練資料分布限制；訓練快 | 資料少時學不到深層特徵 | 影像簡單、類別少，或和自然影像差很遠 | 複雜影像上欠擬合，準確率卡住 | 機制、訓練快：原理；適用條件、欠擬合：推測 | 未查（範例） |
-| 預訓練骨幹凍結，只訓練分類頭 | 沿用大資料學到的特徵，只學最後的對應 | 要訓練的參數最少，資料很少也能跑 | 特徵不會針對本任務調整 | 資料極少，影像和預訓練資料相近 | 領域差很遠時特徵不合用，準確率上限低 | 參數最少、特徵不調整：原理；「領域差遠就不合用」：推測 | 未查（範例） |
-| 預訓練骨幹全部微調 | 從預訓練權重出發，所有層一起調 | 兼顧通用特徵和任務適應 | 學習率要調小；算力比凍結高；資料少時仍可能過擬合 | 凍結的特徵分不出類別，且算力允許 | 學習率太大會洗掉預訓練特徵 | 機制、洗掉特徵的風險：原理；適用條件、改善幅度：推測，可在同一驗證集比較凍結與微調來驗證 | 未查（範例） |
+### A. Goals and Hard Constraints (Numbered for Direct Card Citation)
 
-- 互斥／可並用：三者在「骨幹權重怎麼來、怎麼更新」這一層互斥。「殘差連接」屬於「骨幹架構」這一層，和三者都可以並用，所以不放在這張表。
-- 與其他環節的牽連：選「全部微調」時，「訓練設定」環節的學習率要跟著調小；升級時兩者一起改，算同一個假設。
+- **Goal**: <optimization target and metric>; **Preferences**: <negotiable items>
+- **`P1`**: <hard constraint 1> (source)
+- **`P2`**: <hard constraint 2> (source)
 
-**決策 1：特徵抽取器怎麼來**
-- **1-A** 從頭訓練小網路：不受預訓練分布限制；資料少時學不到深層特徵。
-- **1-B** 凍結骨幹，只訓練分類頭：最省資料和算力；特徵不會針對本任務調整。
-- **1-C** 全部微調，學習率一起調小：兼顧通用特徵和任務適應；算力較高，學習率要調。
-- **1-D** 先用 1-B，驗證集分不出類別再換 1-C：先拿到能量測的基準；多跑一輪實驗。
-- 建議：**1-D**（範例假設：資料只有幾千張、算力有限）。影像和自然影像差很遠時，改選 1-A。
+### B. Components and Data Flow (Mermaid <=12 nodes; switch to D2 if >12)
+
+```mermaid
+flowchart LR
+  In["Input"] --> D1["Decision 1: Name"]
+  D1 --> D2["Decision 2: Name"]
+  D2 --> Out["Output"]
+  Out -.feedback.-> D1
+```
+
+---
+
+## C. Decision Cards (Required for EVERY Decision — Never Omit the Visual)
+
+### Decision N | <One-sentence decision question>
+
+> Pick the visual primitive that fits this decision's shape (Mermaid flowchart <=12 nodes / shared aligned timeline / 2x2 orthogonal matrix / <=10-line side-by-side `diff` pseudocode / single-query trace / empirical bar chart with hollow dashed "Unmeasured" bars) so all candidates run on the **same input** and reveal their **first behavioral divergence**.
+
+```text
+(Place this decision's visual diagram, aligned timeline, or side-by-side diff pseudocode here;
+ for two orthogonal dimensions, replace this block with a 2x2 Markdown table.)
+```
+
+| Option | Core Benefit | Guaranteed Failure Condition (Condition -> Problem; equal prominence) | Flip Condition |
+|---|---|---|---|
+| **`N-A` <option>** | <what you gain> `[P/E/H]` | **<concrete condition>** -> <guaranteed failure> `[P/E/H]` | <when to switch> |
+| **`N-B` <option>** (Recommended) | <what you gain> `[P/E/H]` | **<concrete condition>** -> <guaranteed failure> `[P/E/H]` | <when to switch> |
+
+- **Eliminated / Coupling**: <options eliminated by hard constraint `P*`; coupled changes required in other decisions>.
+- **Failure Test**: `<one executable assertion, log metric, or benchmark check proving the current choice has failed>`.
+
+> When static Markdown diagrams have limited expressiveness (time evolution, cross-decision coupling, interactive threshold sliders), derive a single-file `docs/method-map-<topic>-visual.html` one-way from this file (with visual cards for **all decisions** and optional controllable animation; see [visual-html-guide.md](visual-html-guide.md)).
+
+---
+
+## D. Execution Checklist: Walkthrough, Upgrade Order, and Pending Decisions
+
+### Walkthrough Check
+Trace the starter config along one representative end-to-end path (e.g., cold start, steady state, or write-then-immediate-read). List each **Conflict** -> **Mitigation**.
+
+### Upgrade Order (One Hypothesis at a Time)
+
+| Step | Hypothesis Tested | Change (including coupled edits) | Control | Measurement | Stop Condition |
+|---|---|---|---|---|---|
+| 0 | *(If a top unknown exists, measure first)* | Measure only, no change | — | Metric & distribution | — |
+| 1 | <hypothesis> | `N-A -> N-B` (+ coupled edits) | Starter config | Metric & repeats | <when not worth continuing> |
+
+### Decisions Needed from User (include only when open decisions exist)
+For decisions already shown in Section C, list only codes and recommendations. For out-of-table decisions (e.g., measurement strategy), assign sequential numbers with explicit options and a recommendation.
+
+---
+
+## E. Appendix: Evidence Index, Sources, and Unverified Items
+
+| ID | Source | WHY / HOW | WHAT (with locator & conditions) | Weaknesses (tag Author-stated / Reader-inferred) | Reading Depth |
+|---|---|---|---|---|---|
+| `P1–Pn` | Protocol / code | | | | Verbatim |
+| `E1` | Paper / repo / bench | | Cite section, table, or benchmark version | If abstract-only, write "Not assessed (abstract only)" | Full / Partial / Secondary (note name) |
+
+- **Search Stop**: <why search stopped>.
+- **Unverified Items (`H1–Hk`)**: Numbered list matching `[H*]` tags in the cards above.
+
+---
+
+## Cross-Domain Example (Image Classification CNN — "Decision 1: Where Do Backbone Weights Come From?")
+
+> Format demonstration only; sources are not fetched here so claims are tagged `[H]`. Replace with verified sources in real use.
+
+```text
+Input Image ──▶ [Backbone Network]          ──▶ [Classifier Head] ──▶ Prediction
+  1-A Scratch     [ Random init · full update ]   [ full update ]   ← Needs large data for low-level features
+  1-B Frozen      [ Pretrained  · 🔒 frozen   ]   [ full update ]   ← Fewest params; features never adapt
+  1-C Fine-tune   [ Pretrained  · 🔓 small LR ]   [ full update ]   ← Adapts features; high LR destroys them
+```
+
+| Option | Core Benefit | Guaranteed Failure Condition (Condition -> Problem) | Flip Condition |
+|---|---|---|---|
+| **`1-A` Train small net from scratch** | Free of pretraining bias; fast training `[P]` | **Small dataset + complex textures** -> fails to learn deep features; validation accuracy plateaus early `[H]` | Domain far from natural images and data plentiful -> pick `1-A` |
+| **`1-B` Freeze pretrained backbone** | Fewest trainable params; converges on tiny datasets `[P]` | **Large domain shift from pretraining data** -> frozen features cannot separate classes; accuracy ceiling locked `[H]` | Validation classes remain inseparable -> upgrade to `1-C` |
+| **`1-C` Full fine-tuning** | Combines general features with task adaptation `[P]` | **LR too high or tiny data without regularization** -> wipes pretrained features or severely overfits `[P, H]` | Overfits even at low LR -> fall back to `1-B` |
+| **`1-D` Start `1-B`, upgrade to `1-C` if needed** (Recommended) | Low-cost measurable baseline before paying fine-tuning cost `[P]` | **Target domain known unrelated to pretraining** -> wastes one baseline run `[H]` | — |
+
+- **Eliminated / Coupling**: Choosing `1-C` requires lowering the learning rate in the "Training Setup" component (bundled as one upgrade hypothesis). "Residual connections" belong to the Backbone Architecture layer and combine orthogonally with all options above.
+- **Failure Test**: `Compare Macro-F1 and train-val gap between 1-B and 1-C on the same validation split`; if `1-B` underfits on both train and val, trigger upgrade to `1-C`; if `1-C` drops val F1 below `1-B`, inspect learning rate decay.
