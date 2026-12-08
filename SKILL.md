@@ -7,9 +7,10 @@ description: Build a method map comparing the design options of a technical proj
 
 Goal: Let the user understand — in 30 seconds — for every design component: **what method families exist, how their mechanisms differ, under what conditions each is guaranteed to fail, and why a specific choice fits their constraints**. Produce a **scannable, auditable method map** (one Markdown SSOT file, plus a one-way derived interactive/animated HTML layer when static diagrams fall short), never a wall of prose and never a literature review.
 
-## Output Language Rule
+## Output Language & Plain-Language Rule
 
-**Always respond and generate all deliverables in the user's language** (matching the language of the user's prompt) — including Markdown headings, explanations, diagram labels, HTML UI text, and chat summaries. Keep decision codes (`1-A`, `1-B`), evidence tier codes (`[E]`, `[P]`, `[H]`), and code/file identifiers consistent across languages.
+**Always respond and generate all deliverables in the user's language** (matching the language of the user's prompt) — including Markdown headings, explanations, diagram labels, HTML UI text, and chat summaries. Keep decision codes (`1-A`, `1-B`), evidence tier codes (`[E]`, `[P]`, `[H]`), and code/file identifiers consistent across languages — **strictly as parenthetical index keys, never as sentence subjects**.
+- **Human-first prose (even for experienced users)**: Experienced users know general domain vocabulary, not newly coined project labels, raw code variables (`remaining_ms`), unexpanded formulas (`ttl / p80_latency < 2`), or multi-agent debate shorthand (`A2 + B1 (R1)`). For every project-defined concept, metric, or option, **write what it does in plain words first, then put its code/symbol in parentheses**. Covering everything inside parentheses must still leave natural, self-contained prose.
 
 ## Hard Rules
 
@@ -81,6 +82,7 @@ Eliminate any option violating a hard constraint outright (cite the exact `P` co
 - [ ] Every number and threshold in cards, diagrams, and HTML traces verbatim to Section A or Section E; missing values say "Unmeasured" and are visually suppressed.
 - [ ] Every option states a concrete Guaranteed Failure Condition (equal visual weight to benefits), and every card has an executable Failure Test.
 - [ ] Top of file has the single SSOT status line and Biggest Unknown; every decision has numbered codes and a one-line code sign-off.
+- [ ] **Human-Readability Gate (not agent shorthand)**: Covering every parenthetical code, raw variable name, and formula in the chat reply and decision summaries still leaves clear prose that a reader who has not opened the project docs or agent debates can understand and decide from.
 - [ ] If interactive/animated HTML is produced, it follows the 3-stage pipeline (Intent -> `MAP_SPEC` JSON -> Renderer) and passes headless widget verification (all inputs and playback controls verified with zero JS errors).
 
 ## Delivery & HTML Visual/Animation Escalation
@@ -91,6 +93,6 @@ Eliminate any option violating a hard constraint outright (cite the exact `P` co
    - **All decisions must have visual cards**: Show all decision cards visibly by default (provide an "All Cards / Focus Single Card" toggle — never bury Decisions 2–N behind hidden tabs or downgrade them to plain text tables).
    - **Controllable HTML Animations**: When dynamic transitions (timeline progression, query filtering through a RAG pipeline, cache hits/evictions, gradient/mask updates) make mechanisms clearer, add HTML/SVG animation — strictly with **user controls (`Play / Pause / Step / Reset` + scrubber)**, paired with static Small Multiples, driven purely by deterministic rules/formulas/real traces, and gated by headless functional verification.
    - **One-way derivation (zero drift)**: `.md` stays the sole SSOT. HTML embeds a declarative `MAP_SPEC` JSON bound verbatim to `.md` and is preview-only. Users commit changes by replying with decision codes (e.g., "switch to 2-C"); update `.md` first, then regenerate HTML.
-3. **Chat Sign-Off**: End with a single line of decision codes in the user's language (e.g., `Recommended: 1-B, 2-B, 3-B, 4-A — reply with codes to change, e.g., "2-C"`).
+3. **Chat Summary & Plain-Language Decision Sign-Off**: Never dump bare code lists, raw variable names, or multi-agent debate shorthand into chat. For each open trade-off the user must decide, write a concise **plain-language decision block**: (a) what is being decided in one sentence without codes, (b) what each option actually does and how they differ (plain behavior first, code in parentheses), (c) one concrete scenario (explicitly mark synthetic/illustrative examples), (d) what you gain and when each option fits, and (e) recommendation with reason. Only after those blocks, end with a single line of decision codes in the user's language (e.g., `Recommended: 1-B, 2-B, 3-B, 4-A — reply with codes to change, e.g., "2-C"`).
 
 Templates and cross-domain examples: [references/map-template.md](references/map-template.md). Visual primitive selection, controllable animation rules, and verification gate: [references/visual-html-guide.md](references/visual-html-guide.md).

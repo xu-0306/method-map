@@ -1,6 +1,6 @@
 # Method Map Output Format (Markdown SSOT Template)
 
-> **Localization note**: Translate all headings, labels, and prose in this template into the **user's language** when generating a map. Keep decision codes (`1-A`, `1-B`), evidence shortcodes (`[E]`, `[P]`, `[H]`), and code identifiers consistent.
+> **Localization & Plain-Language note**: Translate all headings, labels, and prose in this template into the **user's language** when generating a map. Keep decision codes (`1-A`, `1-B`), evidence shortcodes (`[E]`, `[P]`, `[H]`), and code identifiers consistent — **as parenthetical index keys only**. Every project-defined concept, metric formula, or variable must state what it does in plain words first; covering the codes in parentheses must still leave readable prose.
 
 One single `.md` SSOT file serves two reading depths: **Top half (30-second comprehension & decision)** = single status line + biggest unknown + overview flowchart + per-decision visual cards; **Bottom half (audit & evolution)** = walkthrough, upgrade order, and indexed evidence appendix. In single-component mode, omit the full-system component table and go straight from Status Line -> Hard Constraints -> Internal Flowchart -> Decision Cards -> Execution Checklist -> Appendix.
 
@@ -67,7 +67,7 @@ Trace the starter config along one representative end-to-end path (e.g., cold st
 | 1 | <hypothesis> | `N-A -> N-B` (+ coupled edits) | Starter config | Metric & repeats | <when not worth continuing> |
 
 ### Decisions Needed from User (include only when open decisions exist)
-For decisions already shown in Section C, list only codes and recommendations. For out-of-table decisions (e.g., measurement strategy), assign sequential numbers with explicit options and a recommendation.
+In the `.md` file, decisions already shown in Section C may list a short plain-language label plus their code and recommendation; for out-of-table decisions (e.g., measurement strategy), assign sequential numbers with explicit options and a recommendation. When presenting open trade-offs in **chat** for the user to decide, never dump a bare code-only list — use the plain-language decision block format from `SKILL.md` ("交付給使用者" #3).
 
 ---
 
