@@ -75,6 +75,7 @@ Requirements: an agent that loads `SKILL.md` skills. Web search and page fetchin
 - **Three evidence tiers**: `[E]` observed or reported, with a locator; `[P]` derived, with its assumptions; `[H]` unverified. Missing numbers stay unknown, never invented.
 - **Simpler is weighed too**: keeping, removing, simplifying or improving the current mechanism are all considered, and added complexity must justify itself against the strongest alternative.
 - **Clear decision rights**: the agent settles reversible details; preferences, spend, external effects, permissions, and irreversible steps come to you. Silence is not approval.
+- **Pick by label**: every option you could choose has a short label such as `2A`, and the recommended one is marked ★. Replying with the label is enough.
 - **Tests that can change the answer**: each states its matched baseline, the predictions under each explanation, and when to stop.
 - **Proposals do not get lost**: if a proposal that could change the direction goes unanswered because the topic moved on, it is raised once more.
 

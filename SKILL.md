@@ -45,6 +45,8 @@ Lead with the user's decision, the recommendation and why. State the strongest a
 
 Where a public baseline exists, list in chat and on a map's first screen each part of the strongest public solution, what it does, and whether the user's version has it, lacks it or is unknown.
 
+**Every option can be picked by its label.** Whenever the user could choose, in chat or in a map, give each option a short unique label (`2`, `2A`) beside its plain name and mark the recommendation ★. Replying with the label alone is enough. The text must still make sense without it.
+
 Introduce examples only after explaining the decision they inform. Keep local symptoms, traces and calculations with their technical explanation. The opening must stand alone.
 
 Resolve reversible details. Ask only when a preference, cost, permission, external effect or irreversible step requires it. Advice and silence grant no authorization.

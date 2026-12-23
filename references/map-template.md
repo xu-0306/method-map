@@ -8,7 +8,7 @@ Write this last. Aim for one screen, keeping facts that affect the decision visi
 
 - Frame the goal, what is settled and what remains open. Compare complete options by their effect on the goal. Show which choices can work together. Include step 5's public-solution list here, not in an appendix.
 - Mark a justified recommendation ★. Explain what the key mechanism adds over the strongest alternative, or why that remains unknown. Flag unsupported premises and their consequences here and in chat.
-- Give one **Current choice** line. Identify any material default still open to change. Include a reply example only if it helps the reader choose.
+- Give one **Current choice** line. Identify any material default still open to change. Add a reply example using real labels.
 
 ## Architecture report
 
@@ -18,7 +18,7 @@ Work from the system down. Combine sections when useful.
 2. **Evidence.** Separate demonstrated capability from comparative results. Keep findings needed to judge the recommendation in the body.
 3. **Trade-offs.** Explain costs, risks, dependencies and conditions that favor each option.
 4. **Recommendation.** Apply step 5 of the shared rules. Show compatible defaults, who can revise decisions and how mistakes are detected and corrected. Explain what to build, investigate and test first.
-5. **Technical walkthrough.** Explain shared steps once. Use the same event to show where the designs diverge. Explain what the example establishes and its limits. Use short option labels only when they help readers refer to variants.
+5. **Technical walkthrough.** Explain shared steps once. Use the same event to show where the designs diverge. Explain what the example establishes and its limits.
 
 When timing, data flow or a calculation separates options, illustrate the common input with the [visual guide](visual-html-guide.md). Keep the first visible graphic understandable on its own.
 
