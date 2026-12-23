@@ -1,66 +1,52 @@
 ---
 name: method-map
-description: Compare design options for a technical project (ML, agents, backend/frontend, competitions) against the user's goals and constraints, with evidence tiers [E]/[P]/[H] and failure conditions. Local comparisons get a short reply; major, hard-to-reverse, or high-risk decisions, or an explicit request, get a full method map with visual decision cards. Use when comparing approaches or trade-offs, or weighing whether to remove or simplify a mechanism (方法地圖, 有哪些做法可以選, 為什麼這樣設計, 不想只照抄文獻). Not for literature-review papers, or routine planning and implementation once the direction is decided.
+description: Discover and compare technical approaches for unfamiliar domains, architecture decisions (ML, backend, frontend, competitions), agent and automation design, simplifying or removing a mechanism, or a partial design choice (方法地圖、從零設計、有哪些做法、為什麼這樣設計、為什麼有效、不想只照抄文獻). Use for trade-offs, combinations, and revisiting unchosen options after a recorded signal or two similar failed fixes. Skip routine implementation of settled decisions and literature-only reviews.
 ---
 
 # Method Map
 
-Goal: give the user just enough to judge a design choice: which options exist, how their mechanisms differ, when each fails, and why one fits their constraints. Effort scales with what is at stake.
+Use the user's language and plain names before identifiers. Scale the answer to the decision.
 
-## Route First
+## 1. Define the problem
 
-| Situation | Do this | Read |
-|---|---|---|
-| Direction already decided: routine planning or implementation | No map, no comparison. Do the work. | Nothing more |
-| Local, reversible comparison, and evidence on hand can separate the options | **Lean path** | Nothing more |
-| Major architecture, hard to reverse, or high risk; or the user asks for a method map or its visuals | **Full map** | [references/map-template.md](references/map-template.md) |
+Identify the outcome, constraints, preferences and prior decisions. Separate requirements from suggested means. Leave unknown metrics and bottlenecks open.
 
-High stakes or an explicit request wins over "it looks local". Switch to the full map if a choice turns out to be hard to reverse or high risk; one missing fact only calls for looking up that fact. Reopen a decided direction only when new evidence conflicts with it.
+- Answer narrow, reversible questions directly in chat. Test only if the result could change the choice.
+- For consequential decisions or a requested map or visual, use the [full map](references/map-template.md).
+- For first designs, unfamiliar methods or architectural rethinks, use [research exploration](references/research-exploration.md) with the full map before shortlisting. One missing fact needs only a lookup.
 
-## Rules for Both Paths
+## 2. Separate the decisions
 
-### Language
+Group options by the question they answer. Identify what can vary independently, what can be combined, what depends on another choice and what truly conflicts. Name the constraint behind a dependency or exclusion.
 
-- Write deliverables and chat in the **user's language**, and follow the user's or host's plain-language rules. Keep decision codes (`1-A`), evidence shortcodes, and code identifiers unchanged.
-- The subject of a sentence is a plain noun saying what the thing does; codes, variable names, and formulas go in parentheses. The prose must still read without the parentheses.
-- **Concrete Scene Rule**: when asking the user to decide, and for high-impact failure conditions, show one visible event: (1) when/where; (2) what is visible; (3) the first diverging action of each option; (4) the observable outcome and its scope (real units if measured, otherwise "illustrative, rate unmeasured"). Example: "使用者按下儲存後立刻重新整理，畫面仍是舊資料". One scene shows one divergence.
+**A selection settles only what it covers.** When recommending a design or moving to implementation, proactively surface independent choices that could materially change the outcome, cost or risk. Give the working default and a viable alternative for each. Keep settled work moving.
 
-### Direction and evidence
+## 3. Explore mechanisms
 
-- The user's goals and constraints set the direction. Papers, top solutions, and conventions supply options and evidence, never defaults or the architecture split. Never invent the goal or scoring metric.
-- Three evidence tiers, no fourth:
-  - `[E]` Empirical: read directly from the cited source or a recorded measurement, with locator (section, table, run, version) and reading depth. Notes or summaries not re-checked against the original are marked `secondary`; delegated results count only when read verbatim.
-  - `[P]` Principle: follows from a stated mechanism, formula, or hard system/protocol rule. No mechanism means `[H]`.
-  - `[H]` Hypothesis: unverified, unmeasured, or convention (`[H·convention]`; check that the problem it solved still exists).
-- Every number or threshold traces to a user constraint, cited source, or recorded measurement, with units and conditions; otherwise write **Unmeasured**. No synthetic numbers or subjectively normalized scores.
-- Search only to fill a gap that could change the decision, or when asked; start from what is on hand. Verification required by higher-level instructions (system, project, user) always applies; no path here waives it.
+Consider keeping, removing, simplifying or improving the current mechanism. Look for credible alternatives and useful combinations. Where judgment matters, compare who sets the strategy, chooses an action, executes it and can intervene. Enforce permissions, hard limits and required checks independently of that policy.
 
-### Failure conditions
+## 4. Compare and verify
 
-Each option compared states when it fails, as prominently as its benefit, and which kind it is:
+**Run the strongest public solution first.** Where public solutions, reference implementations or a leaderboard exist, the first option is running the strongest one unmodified as the baseline. Judge strength by repeated or independently reproduced results, not a best single score, and state the noise. It is the starting point and opponent, not the destination. If licence, cost, hardware or rules prevent the run, say why and use the next best. Recommend refining the user's own version only after comparing it with that baseline under the same conditions; respect a user's choice to refine anyway. When an affordable run would settle the choice, propose it instead of another map.
 
-- **Certain**: the mechanism or a hard rule entails failure under the stated condition `[P]`; show why.
-- **Risk, needs measurement**: plausible (`[H]`), or observed elsewhere with transfer unverified (`[E]`). Name the check that would settle it.
+Compare whole approaches on the same input and constraints. Trace the first different action, its consequences, costs and when the advantage disappears. Verify the premises and inference behind consequential claims.
 
-Never upgrade a risk to certain or invent a condition to fill a cell; "no certain failure known" is a valid entry.
+Use evidence tags only on claims that could change the decision, cost or risk. Classify each such claim separately.
 
-### Options and testing
+- `[E]` Observed or reported. Check the original in context. Give the locator, conditions and reading depth. Flag secondhand evidence and cross-check disputed facts when possible.
+- `[P]` Derived. State assumptions, recompute decisive numbers with units and denominators, and test necessity or bounds against counterexamples. A median cannot bound one case.
+- `[H]` Unverified. Check what else changed, give a plausible rival explanation and identify evidence that would distinguish them. Describe risks as possibilities.
 
-- Before adding anything, weigh keeping things as they are, not adding, removing, disabling, or simplifying a mechanism. List the viable ones as options.
-- A proposed test changes one hypothesis at a time (coupled edits bundled) and states the baseline, measurement, flip condition (what would change the choice), and stop condition.
+Trace thresholds to evidence or constraints. Label illustrations, estimates and unknowns. Avoid invented ratings.
 
-### Who decides
+## 5. Recommend and preserve options
 
-- Reversible engineering choices without an important trade-off: decide, and say in one line what you chose.
-- Important preferences, significant spend/compute/time, external effects, permissions, rule or license exposure, irreversible steps: ask the user, and only when that decision is actually needed.
-- Do not manufacture questions. Silence is not consent: an unanswered item stays pending, and only work that does not depend on it continues.
+Lead with the user's decision, the recommendation and why. State the strongest alternative or objection, the key uncertainty and what would change the choice. Justify added complexity, or a change in who decides, by its benefits and error costs against the strongest viable alternative. With limited evidence, separate what to use now from what to test first. Prefer simplicity only in a tested tie, never over an untested public baseline. Distinguish the baseline, a provisional default and an agreed choice.
 
-## Lean Path
+Where a public baseline exists, list in chat and on a map's first screen each part of the strongest public solution, what it does, and whether the user's version has it, lacks it or is unknown.
 
-Answer in the conversation, as briefly as the question allows, with no fixed template: the recommendation and its mechanism; viable alternatives (including subtraction) in a line each; failure conditions and their kind; evidence tags; and, if something needs testing, the baseline and stop condition. No broad search, decision cards, HTML, new document, or ballot.
+Introduce examples only after explaining the decision they inform. Keep local symptoms, traces and calculations with their technical explanation. The opening must stand alone.
 
-If a decision record already exists, update only the affected entries (choice, evidence, flip and stop conditions). If an HTML view was derived from it, regenerate that view or say it is out of date.
+Resolve reversible details. Ask only when a preference, cost, permission, external effect or irreversible step requires it. Advice and silence grant no authorization.
 
-## Full Map
-
-Read [references/map-template.md](references/map-template.md) before starting: workflow, file format, decision request, and verification gate. It links the visual guide. Deliver only after every gate item passes, or state which item failed and why.
+Revisit alternatives on request, a recorded signal, two similar failed fixes or material new evidence. Explain why now and the cheapest useful check. If a direction-changing proposal went unanswered because the topic moved on, raise it once more at the next decision or summary. Otherwise, avoid repeated reminders without new evidence. Update affected recommendations and decisions wherever they appear.
